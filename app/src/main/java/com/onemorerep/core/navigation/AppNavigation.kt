@@ -1,0 +1,111 @@
+package com.onemorerep.core.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+
+// The three bottom tabs. Each tab is a nested graph, so it keeps its own back stack.
+enum class TopLevelTab(val graphRoute: String, val label: String, val icon: ImageVector) {
+    WORKOUTS("workouts_tab", "Workouts", Icons.Filled.DateRange),
+    EXERCISES("exercises_tab", "Exercises", Icons.AutoMirrored.Filled.List),
+    SETTINGS("settings_tab", "Settings", Icons.Filled.Settings),
+}
+
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = currentEntry?.destination
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                TopLevelTab.entries.forEach { tab ->
+                    // A tab is selected when the current screen is anywhere inside its graph,
+                    // e.g. workout details still highlights "Workouts".
+                    val selected = currentDestination?.hierarchy?.any { it.route == tab.graphRoute } == true
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { navController.navigateToTab(tab) },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(tab.label) },
+                    )
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = TopLevelTab.WORKOUTS.graphRoute,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            navigation(startDestination = "workouts", route = TopLevelTab.WORKOUTS.graphRoute) {
+                composable("workouts") {
+                    PlaceholderScreen(
+                        title = "Workouts",
+                        onOpenDetails = { navController.navigate("workouts/1") },
+                    )
+                }
+                composable(
+                    route = "workouts/{id}",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    PlaceholderScreen(title = "Workout ${entry.arguments?.getLong("id")}")
+                }
+            }
+
+            navigation(startDestination = "exercises", route = TopLevelTab.EXERCISES.graphRoute) {
+                composable("exercises") {
+                    PlaceholderScreen(
+                        title = "Exercises",
+                        onOpenDetails = { navController.navigate("exercises/1") },
+                    )
+                }
+                composable(
+                    route = "exercises/{id}",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    PlaceholderScreen(title = "Exercise ${entry.arguments?.getLong("id")}")
+                }
+            }
+
+            navigation(startDestination = "settings", route = TopLevelTab.SETTINGS.graphRoute) {
+                composable("settings") {
+                    PlaceholderScreen(title = "Settings")
+                }
+            }
+        }
+    }
+}
+
+// Switching tabs saves the current tab's back stack and restores the selected tab's one.
+private fun NavController.navigateToTab(tab: TopLevelTab) {
+    navigate(tab.graphRoute) {
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
