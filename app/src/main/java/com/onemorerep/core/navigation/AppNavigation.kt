@@ -24,6 +24,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.onemorerep.features.exercises.ExerciseListRoute
 
 // The three bottom tabs. Each tab is a nested graph, so it keeps its own back stack.
 enum class TopLevelTab(val graphRoute: String, val label: String, val icon: ImageVector) {
@@ -77,9 +78,8 @@ fun AppNavigation() {
 
             navigation(startDestination = "exercises", route = TopLevelTab.EXERCISES.graphRoute) {
                 composable("exercises") {
-                    PlaceholderScreen(
-                        title = "Exercises",
-                        onOpenDetails = { navController.navigate("exercises/1") },
+                    ExerciseListRoute(
+                        onExerciseClick = { id -> navController.navigate("exercises/$id") },
                     )
                 }
                 composable(
