@@ -1,5 +1,6 @@
 package com.onemorerep.features.workouts
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ fun WorkoutDetailRoute(
     onBack: () -> Unit,
     onAddExercise: () -> Unit,
     onAddSet: (exerciseId: Long) -> Unit,
+    onEditSet: (setId: Long) -> Unit,
     viewModel: WorkoutDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -51,6 +53,7 @@ fun WorkoutDetailRoute(
         onBack = onBack,
         onAddExercise = onAddExercise,
         onAddSet = onAddSet,
+        onEditSet = onEditSet,
         onDeleteSet = viewModel::deleteSet,
         onFinishWorkout = viewModel::finishWorkout,
     )
@@ -62,6 +65,7 @@ fun WorkoutDetailScreen(
     onBack: () -> Unit,
     onAddExercise: () -> Unit,
     onAddSet: (exerciseId: Long) -> Unit,
+    onEditSet: (setId: Long) -> Unit,
     onDeleteSet: (WorkoutSetEntity) -> Unit,
     onFinishWorkout: () -> Unit,
 ) {
@@ -83,6 +87,7 @@ fun WorkoutDetailScreen(
                     exerciseGroups = uiState.exerciseGroups,
                     isActive = isActive,
                     onAddSet = onAddSet,
+                    onEditSet = onEditSet,
                     onDeleteSet = onDeleteSet,
                     modifier = Modifier.weight(1f),
                 )
@@ -100,6 +105,7 @@ private fun WorkoutDetailContent(
     exerciseGroups: List<ExerciseSets>,
     isActive: Boolean,
     onAddSet: (exerciseId: Long) -> Unit,
+    onEditSet: (setId: Long) -> Unit,
     onDeleteSet: (WorkoutSetEntity) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -132,6 +138,7 @@ private fun WorkoutDetailContent(
                     setNumber = setNumber,
                     set = set,
                     exerciseName = group.exerciseName,
+                    onClick = { onEditSet(set.id) },
                     onDelete = { onDeleteSet(set) },
                 )
             }
@@ -169,11 +176,14 @@ private fun SetRow(
     setNumber: Int,
     set: WorkoutSetEntity,
     exerciseName: String,
+    onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    // Tapping a set opens it for editing; this also works in finished workouts.
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -243,6 +253,7 @@ fun WorkoutDetailPreview() {
                 onBack = {},
                 onAddExercise = {},
                 onAddSet = {},
+                onEditSet = {},
                 onDeleteSet = {},
                 onFinishWorkout = {},
             )

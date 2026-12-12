@@ -16,6 +16,14 @@ interface WorkoutRepository {
     // Returns the id of the workout in progress, or creates a new one.
     suspend fun startWorkout(): Long
     suspend fun finishWorkout(id: Long)
+
+    suspend fun getSet(id: Long): WorkoutSetEntity?
+
+    // The most recent set of this exercise in any workout, used to prefill the form.
+    suspend fun getLastSet(exerciseId: Long): WorkoutSetEntity?
+
+    // New set (id == 0) is inserted, an existing one is updated.
+    suspend fun saveSet(set: WorkoutSetEntity)
 }
 
 class WorkoutRepositoryImpl @Inject constructor(
@@ -39,4 +47,13 @@ class WorkoutRepositoryImpl @Inject constructor(
     }
 
     override suspend fun finishWorkout(id: Long) = workoutDao.finish(id, finishedAt = System.currentTimeMillis())
+
+    override suspend fun getSet(id: Long): WorkoutSetEntity? = workoutSetDao.getById(id)
+
+    override suspend fun getLastSet(exerciseId: Long): WorkoutSetEntity? =
+        workoutSetDao.getLastSetForExercise(exerciseId)
+
+    override suspend fun saveSet(set: WorkoutSetEntity) {
+        if (set.id == 0L) workoutSetDao.insert(set) else workoutSetDao.update(set)
+    }
 }

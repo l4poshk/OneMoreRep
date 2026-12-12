@@ -27,6 +27,7 @@ import androidx.navigation.navArgument
 import com.onemorerep.features.exercises.ExerciseDetailRoute
 import com.onemorerep.features.exercises.ExerciseListRoute
 import com.onemorerep.features.workouts.ExercisePickerRoute
+import com.onemorerep.features.workouts.SetFormRoute
 import com.onemorerep.features.workouts.WorkoutDetailRoute
 import com.onemorerep.features.workouts.WorkoutListRoute
 
@@ -82,6 +83,7 @@ fun AppNavigation() {
                         onAddSet = { exerciseId ->
                             navController.navigate("workouts/$workoutId/set?exerciseId=$exerciseId")
                         },
+                        onEditSet = { setId -> navController.navigate("workouts/$workoutId/set?setId=$setId") },
                     )
                 }
                 composable(
@@ -108,7 +110,7 @@ fun AppNavigation() {
                         navArgument("setId") { type = NavType.LongType; defaultValue = 0L },
                     ),
                 ) {
-                    PlaceholderScreen(title = "Set form")
+                    SetFormRoute(onBack = { navController.popBackStack() })
                 }
             }
 
