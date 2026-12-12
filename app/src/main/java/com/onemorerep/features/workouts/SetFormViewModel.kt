@@ -1,5 +1,6 @@
 package com.onemorerep.features.workouts
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,8 @@ import com.onemorerep.data.local.WorkoutSetEntity
 import com.onemorerep.data.repository.ExerciseRepository
 import com.onemorerep.data.repository.WorkoutRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,9 +26,11 @@ data class SetFormUiState(
     val savedMessage: String? = null, // shown after a new set is saved
     val isEditing: Boolean = false, // true when an existing set is opened
     val isDone: Boolean = false, // true after an edited set is saved: the screen closes
+    val restSecondsLeft: Int = 0, // 0 = the rest timer is not running
+    val restFinished: Boolean = false, // the last rest ran down to zero
 )
 
-// The form text lives in the ViewModel, so it survives screen rotation.
+// The form text and the rest timer live in the ViewModel, so they survive screen rotation.
 @HiltViewModel
 class SetFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -40,6 +45,7 @@ class SetFormViewModel @Inject constructor(
 
     private var editingSet: WorkoutSetEntity? = null
     private var savedSetsCount = 0
+    private var restTimerJob: Job? = null
 
     private val _uiState = MutableStateFlow(SetFormUiState(isEditing = setId != 0L))
     val uiState: StateFlow<SetFormUiState> = _uiState.asStateFlow()
@@ -100,6 +106,25 @@ class SetFormViewModel @Inject constructor(
             // The values stay in the form, so the next set is prefilled with the previous one.
             savedSetsCount++
             _uiState.update { it.copy(savedMessage = "Saved $savedSetsCount set(s). Log the next one or go back.") }
+            startRest(DEFAULT_REST_SECONDS)
         }
+    }
+
+    fun startRest(seconds: Int) {
+        val endTime = SystemClock.elapsedRealtime() + seconds * 1000L
+        restTimerJob?.cancel()
+        restTimerJob = viewModelScope.launch {
+            while (true) {
+                val secondsLeft = remainingRestSeconds(endTime, SystemClock.elapsedRealtime())
+                _uiState.update { it.copy(restSecondsLeft = secondsLeft, restFinished = secondsLeft == 0) }
+                if (secondsLeft == 0) break
+                delay(250) // check 4 times a second so the display never skips a second
+            }
+        }
+    }
+
+    fun stopRest() {
+        restTimerJob?.cancel()
+        _uiState.update { it.copy(restSecondsLeft = 0, restFinished = false) }
     }
 }
