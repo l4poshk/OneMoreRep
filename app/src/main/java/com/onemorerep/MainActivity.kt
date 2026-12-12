@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.onemorerep.core.theme.OneMoreRepTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -21,27 +22,39 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            OneMoreRepTheme {
                 PlaceholderScreen()
             }
         }
     }
 }
 
-// Temporary screen until the theme and navigation are added.
+// Temporary screen until navigation is added.
 @Composable
 fun PlaceholderScreen() {
     Surface(modifier = Modifier.fillMaxSize()) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = "OneMoreRep", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = "OneMoreRep",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light", showBackground = true)
 @Composable
-fun PlaceholderScreenPreview() {
-    MaterialTheme {
+fun PlaceholderScreenLightPreview() {
+    OneMoreRepTheme(darkTheme = false) {
+        PlaceholderScreen()
+    }
+}
+
+@Preview(name = "Dark", showBackground = true)
+@Composable
+fun PlaceholderScreenDarkPreview() {
+    OneMoreRepTheme(darkTheme = true) {
         PlaceholderScreen()
     }
 }

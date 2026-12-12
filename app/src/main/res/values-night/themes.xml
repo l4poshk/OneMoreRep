@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark version of the window theme, picked automatically when the system is in dark mode. -->
+    <style name="Theme.OneMoreRep" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF1A120D</item>
+    </style>
+</resources>
