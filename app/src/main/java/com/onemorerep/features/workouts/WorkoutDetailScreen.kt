@@ -1,5 +1,6 @@
 package com.onemorerep.features.workouts
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,15 +11,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,13 +41,18 @@ import com.onemorerep.data.local.WorkoutSetEntity
 @Composable
 fun WorkoutDetailRoute(
     onBack: () -> Unit,
+    onAddExercise: () -> Unit,
+    onAddSet: (exerciseId: Long) -> Unit,
     viewModel: WorkoutDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     WorkoutDetailScreen(
         uiState = uiState,
         onBack = onBack,
+        onAddExercise = onAddExercise,
+        onAddSet = onAddSet,
         onDeleteSet = viewModel::deleteSet,
+        onFinishWorkout = viewModel::finishWorkout,
     )
 }
 
@@ -47,7 +60,10 @@ fun WorkoutDetailRoute(
 fun WorkoutDetailScreen(
     uiState: WorkoutDetailUiState,
     onBack: () -> Unit,
+    onAddExercise: () -> Unit,
+    onAddSet: (exerciseId: Long) -> Unit,
     onDeleteSet: (WorkoutSetEntity) -> Unit,
+    onFinishWorkout: () -> Unit,
 ) {
     val workout = uiState.workout
     Column(modifier = Modifier.fillMaxSize()) {
@@ -59,7 +75,21 @@ fun WorkoutDetailScreen(
             workout == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Workout not found.")
             }
-            else -> WorkoutDetailContent(workout, uiState.exerciseGroups, onDeleteSet)
+            else -> {
+                // One rule: no finishedAt means the workout is still in progress.
+                val isActive = workout.finishedAt == null
+                WorkoutDetailContent(
+                    workout = workout,
+                    exerciseGroups = uiState.exerciseGroups,
+                    isActive = isActive,
+                    onAddSet = onAddSet,
+                    onDeleteSet = onDeleteSet,
+                    modifier = Modifier.weight(1f),
+                )
+                if (isActive) {
+                    ActiveWorkoutButtons(onAddExercise = onAddExercise, onFinishWorkout = onFinishWorkout)
+                }
+            }
         }
     }
 }
@@ -68,9 +98,12 @@ fun WorkoutDetailScreen(
 private fun WorkoutDetailContent(
     workout: WorkoutEntity,
     exerciseGroups: List<ExerciseSets>,
+    isActive: Boolean,
+    onAddSet: (exerciseId: Long) -> Unit,
     onDeleteSet: (WorkoutSetEntity) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(modifier = modifier.fillMaxWidth()) {
         item {
             WorkoutSummary(workout)
             HorizontalDivider()
@@ -78,7 +111,7 @@ private fun WorkoutDetailContent(
         if (exerciseGroups.isEmpty()) {
             item {
                 Text(
-                    text = "No sets yet.",
+                    text = if (isActive) "No sets yet. Tap \"Add exercise\" to begin." else "No sets in this workout.",
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(16.dp),
                 )
@@ -101,6 +134,16 @@ private fun WorkoutDetailContent(
                     exerciseName = group.exerciseName,
                     onDelete = { onDeleteSet(set) },
                 )
+            }
+            if (isActive) {
+                item(key = "add-set-${group.exerciseId}") {
+                    TextButton(
+                        onClick = { onAddSet(group.exerciseId) },
+                        modifier = Modifier.padding(start = 8.dp),
+                    ) {
+                        Text("Add set")
+                    }
+                }
             }
         }
     }
@@ -145,6 +188,43 @@ private fun SetRow(
     }
 }
 
+// "Add exercise" and "Finish workout". Finishing asks for confirmation because it can't be undone.
+@Composable
+private fun ActiveWorkoutButtons(onAddExercise: () -> Unit, onFinishWorkout: () -> Unit) {
+    var showFinishDialog by rememberSaveable { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        OutlinedButton(onClick = { showFinishDialog = true }, modifier = Modifier.weight(1f)) {
+            Text("Finish workout")
+        }
+        Button(onClick = onAddExercise, modifier = Modifier.weight(1f)) {
+            Text("Add exercise")
+        }
+    }
+
+    if (showFinishDialog) {
+        AlertDialog(
+            onDismissRequest = { showFinishDialog = false },
+            title = { Text("Finish workout?") },
+            text = { Text("You won't be able to add new sets. Saved sets can still be edited.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showFinishDialog = false
+                    onFinishWorkout()
+                }) { Text("Finish") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFinishDialog = false }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun WorkoutDetailPreview() {
@@ -161,7 +241,10 @@ fun WorkoutDetailPreview() {
                     isLoading = false,
                 ),
                 onBack = {},
+                onAddExercise = {},
+                onAddSet = {},
                 onDeleteSet = {},
+                onFinishWorkout = {},
             )
         }
     }

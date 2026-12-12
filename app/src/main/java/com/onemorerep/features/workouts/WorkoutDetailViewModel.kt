@@ -68,4 +68,9 @@ class WorkoutDetailViewModel @Inject constructor(
     fun deleteSet(set: WorkoutSetEntity) {
         viewModelScope.launch { workoutRepository.deleteSet(set) }
     }
+
+    // Sets finishedAt. The screen then hides "Add exercise", "Add set" and "Finish workout".
+    fun finishWorkout() {
+        viewModelScope.launch { workoutRepository.finishWorkout(workoutId) }
+    }
 }

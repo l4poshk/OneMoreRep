@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -31,16 +32,29 @@ fun WorkoutListRoute(
     viewModel: WorkoutListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    WorkoutListScreen(uiState = uiState, onWorkoutClick = onWorkoutClick)
+    WorkoutListScreen(
+        uiState = uiState,
+        onWorkoutClick = onWorkoutClick,
+        onStartWorkout = { viewModel.startWorkout(onStarted = onWorkoutClick) },
+    )
 }
 
 @Composable
 fun WorkoutListScreen(
     uiState: WorkoutListUiState,
     onWorkoutClick: (Long) -> Unit,
+    onStartWorkout: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(title = "Workouts")
+        Button(
+            onClick = onStartWorkout,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(if (uiState.hasActiveWorkout) "Continue workout" else "Start workout")
+        }
         when {
             uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -93,6 +107,7 @@ fun WorkoutListPreview() {
                     isLoading = false,
                 ),
                 onWorkoutClick = {},
+                onStartWorkout = {},
             )
         }
     }

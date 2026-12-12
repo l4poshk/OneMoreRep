@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.onemorerep.features.exercises.ExerciseDetailRoute
 import com.onemorerep.features.exercises.ExerciseListRoute
+import com.onemorerep.features.workouts.ExercisePickerRoute
 import com.onemorerep.features.workouts.WorkoutDetailRoute
 import com.onemorerep.features.workouts.WorkoutListRoute
 
@@ -73,8 +74,41 @@ fun AppNavigation() {
                 composable(
                     route = "workouts/{id}",
                     arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    val workoutId = entry.arguments?.getLong("id") ?: 0L
+                    WorkoutDetailRoute(
+                        onBack = { navController.popBackStack() },
+                        onAddExercise = { navController.navigate("workouts/$workoutId/pick-exercise") },
+                        onAddSet = { exerciseId ->
+                            navController.navigate("workouts/$workoutId/set?exerciseId=$exerciseId")
+                        },
+                    )
+                }
+                composable(
+                    route = "workouts/{id}/pick-exercise",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    val workoutId = entry.arguments?.getLong("id") ?: 0L
+                    ExercisePickerRoute(
+                        onBack = { navController.popBackStack() },
+                        onExercisePicked = { exerciseId ->
+                            // Replace the picker with the set form, so Back returns to the workout.
+                            navController.navigate("workouts/$workoutId/set?exerciseId=$exerciseId") {
+                                popUpTo("workouts/{id}/pick-exercise") { inclusive = true }
+                            }
+                        },
+                    )
+                }
+                // Set form: exerciseId for a new set, setId to edit an existing one (0 = not given).
+                composable(
+                    route = "workouts/{id}/set?exerciseId={exerciseId}&setId={setId}",
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.LongType },
+                        navArgument("exerciseId") { type = NavType.LongType; defaultValue = 0L },
+                        navArgument("setId") { type = NavType.LongType; defaultValue = 0L },
+                    ),
                 ) {
-                    WorkoutDetailRoute(onBack = { navController.popBackStack() })
+                    PlaceholderScreen(title = "Set form")
                 }
             }
 

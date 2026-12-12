@@ -12,6 +12,10 @@ interface WorkoutRepository {
     fun observeWorkout(id: Long): Flow<WorkoutEntity?>
     fun observeSets(workoutId: Long): Flow<List<WorkoutSetEntity>>
     suspend fun deleteSet(set: WorkoutSetEntity)
+
+    // Returns the id of the workout in progress, or creates a new one.
+    suspend fun startWorkout(): Long
+    suspend fun finishWorkout(id: Long)
 }
 
 class WorkoutRepositoryImpl @Inject constructor(
@@ -27,4 +31,12 @@ class WorkoutRepositoryImpl @Inject constructor(
         workoutSetDao.observeSetsForWorkout(workoutId)
 
     override suspend fun deleteSet(set: WorkoutSetEntity) = workoutSetDao.delete(set)
+
+    override suspend fun startWorkout(): Long {
+        // Only one workout can be in progress at a time.
+        val active = workoutDao.getActiveWorkout()
+        return active?.id ?: workoutDao.insert(WorkoutEntity(startedAt = System.currentTimeMillis()))
+    }
+
+    override suspend fun finishWorkout(id: Long) = workoutDao.finish(id, finishedAt = System.currentTimeMillis())
 }
