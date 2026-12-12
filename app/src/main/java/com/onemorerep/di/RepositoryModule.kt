@@ -2,6 +2,8 @@ package com.onemorerep.di
 
 import com.onemorerep.data.repository.ExerciseRepository
 import com.onemorerep.data.repository.ExerciseRepositoryImpl
+import com.onemorerep.data.repository.WorkoutRepository
+import com.onemorerep.data.repository.WorkoutRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -14,4 +16,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindExerciseRepository(impl: ExerciseRepositoryImpl): ExerciseRepository
+
+    @Binds
+    abstract fun bindWorkoutRepository(impl: WorkoutRepositoryImpl): WorkoutRepository
 }

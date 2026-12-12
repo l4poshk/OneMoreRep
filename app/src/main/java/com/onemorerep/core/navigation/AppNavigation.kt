@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.onemorerep.features.exercises.ExerciseDetailRoute
 import com.onemorerep.features.exercises.ExerciseListRoute
+import com.onemorerep.features.workouts.WorkoutListRoute
 
 // The three bottom tabs. Each tab is a nested graph, so it keeps its own back stack.
 enum class TopLevelTab(val graphRoute: String, val label: String, val icon: ImageVector) {
@@ -64,9 +65,8 @@ fun AppNavigation() {
         ) {
             navigation(startDestination = "workouts", route = TopLevelTab.WORKOUTS.graphRoute) {
                 composable("workouts") {
-                    PlaceholderScreen(
-                        title = "Workouts",
-                        onOpenDetails = { navController.navigate("workouts/1") },
+                    WorkoutListRoute(
+                        onWorkoutClick = { id -> navController.navigate("workouts/$id") },
                     )
                 }
                 composable(
