@@ -3,11 +3,15 @@ package com.onemorerep.data.repository
 import com.onemorerep.data.local.WorkoutDao
 import com.onemorerep.data.local.WorkoutEntity
 import com.onemorerep.data.local.WorkoutSetDao
+import com.onemorerep.data.local.WorkoutSetEntity
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 interface WorkoutRepository {
     fun observeWorkouts(): Flow<List<WorkoutEntity>>
+    fun observeWorkout(id: Long): Flow<WorkoutEntity?>
+    fun observeSets(workoutId: Long): Flow<List<WorkoutSetEntity>>
+    suspend fun deleteSet(set: WorkoutSetEntity)
 }
 
 class WorkoutRepositoryImpl @Inject constructor(
@@ -16,4 +20,11 @@ class WorkoutRepositoryImpl @Inject constructor(
 ) : WorkoutRepository {
 
     override fun observeWorkouts(): Flow<List<WorkoutEntity>> = workoutDao.observeAll()
+
+    override fun observeWorkout(id: Long): Flow<WorkoutEntity?> = workoutDao.observeById(id)
+
+    override fun observeSets(workoutId: Long): Flow<List<WorkoutSetEntity>> =
+        workoutSetDao.observeSetsForWorkout(workoutId)
+
+    override suspend fun deleteSet(set: WorkoutSetEntity) = workoutSetDao.delete(set)
 }
