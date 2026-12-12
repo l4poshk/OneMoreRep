@@ -24,6 +24,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.onemorerep.features.exercises.ExerciseDetailRoute
 import com.onemorerep.features.exercises.ExerciseListRoute
 
 // The three bottom tabs. Each tab is a nested graph, so it keeps its own back stack.
@@ -85,8 +86,8 @@ fun AppNavigation() {
                 composable(
                     route = "exercises/{id}",
                     arguments = listOf(navArgument("id") { type = NavType.LongType }),
-                ) { entry ->
-                    PlaceholderScreen(title = "Exercise ${entry.arguments?.getLong("id")}")
+                ) {
+                    ExerciseDetailRoute(onBack = { navController.popBackStack() })
                 }
             }
 
