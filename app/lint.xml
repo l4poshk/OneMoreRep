@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lint warnings we decided to keep on purpose (checked before the demo, 13 Dec 2026). -->
+<lint>
+    <!-- targetSdk stays 36: we tested the app's behaviour on it; 37 would need another full test round. -->
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- Versions are pinned on purpose: Kotlin 2.5 breaks Hilt 2.61, AGP 9.4 is the tested build,
+         and coroutines-test must match the coroutines version the app already uses (1.10.2). -->
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+</lint>
