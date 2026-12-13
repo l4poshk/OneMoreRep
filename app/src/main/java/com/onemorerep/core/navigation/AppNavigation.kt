@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.onemorerep.features.exercises.ExerciseDetailRoute
 import com.onemorerep.features.exercises.ExerciseListRoute
+import com.onemorerep.features.settings.SettingsRoute
 import com.onemorerep.features.workouts.ExercisePickerRoute
 import com.onemorerep.features.workouts.SetFormRoute
 import com.onemorerep.features.workouts.WorkoutDetailRoute
@@ -130,7 +131,7 @@ fun AppNavigation() {
 
             navigation(startDestination = "settings", route = TopLevelTab.SETTINGS.graphRoute) {
                 composable("settings") {
-                    PlaceholderScreen(title = "Settings")
+                    SettingsRoute()
                 }
             }
         }

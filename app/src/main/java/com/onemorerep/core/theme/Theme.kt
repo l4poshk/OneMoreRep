@@ -36,7 +36,7 @@ private val DarkColors = darkColorScheme(
     onSurface = OnSurfaceDark,
 )
 
-// darkTheme follows the system setting for now; later the Settings screen will pass the user's choice.
+// MainActivity passes darkTheme from the theme saved in Settings (DataStore).
 @Composable
 fun OneMoreRepTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
