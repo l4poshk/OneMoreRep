@@ -7,6 +7,7 @@ import com.onemorerep.data.repository.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -16,6 +17,7 @@ class MainViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    val themeMode: StateFlow<ThemeMode> = settingsRepository.observeThemeMode()
+    val themeMode: StateFlow<ThemeMode> = settingsRepository.observeSettings()
+        .map { it.themeMode }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
 }

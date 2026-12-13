@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
 
     implementation(libs.datastore.preferences)
+    implementation(libs.work.runtime)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
