@@ -11,6 +11,9 @@ interface WorkoutRepository {
     fun observeWorkouts(): Flow<List<WorkoutEntity>>
     fun observeWorkout(id: Long): Flow<WorkoutEntity?>
     fun observeSets(workoutId: Long): Flow<List<WorkoutSetEntity>>
+
+    // All sets of one exercise from every workout, used for the progress chart.
+    fun observeSetsForExercise(exerciseId: Long): Flow<List<WorkoutSetEntity>>
     suspend fun deleteSet(set: WorkoutSetEntity)
 
     // Returns the id of the workout in progress, or creates a new one.
@@ -37,6 +40,9 @@ class WorkoutRepositoryImpl @Inject constructor(
 
     override fun observeSets(workoutId: Long): Flow<List<WorkoutSetEntity>> =
         workoutSetDao.observeSetsForWorkout(workoutId)
+
+    override fun observeSetsForExercise(exerciseId: Long): Flow<List<WorkoutSetEntity>> =
+        workoutSetDao.observeSetsForExercise(exerciseId)
 
     override suspend fun deleteSet(set: WorkoutSetEntity) = workoutSetDao.delete(set)
 

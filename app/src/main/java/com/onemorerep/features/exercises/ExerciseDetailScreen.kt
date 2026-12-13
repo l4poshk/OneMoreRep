@@ -57,13 +57,13 @@ fun ExerciseDetailScreen(uiState: ExerciseDetailUiState, onBack: () -> Unit) {
             exercise == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Exercise not found.")
             }
-            else -> ExerciseDetailContent(exercise)
+            else -> ExerciseDetailContent(exercise, uiState.progress)
         }
     }
 }
 
 @Composable
-private fun ExerciseDetailContent(exercise: ExerciseEntity) {
+private fun ExerciseDetailContent(exercise: ExerciseEntity, progress: List<ProgressPoint>) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -98,6 +98,7 @@ private fun ExerciseDetailContent(exercise: ExerciseEntity) {
         if (exercise.description.isNotBlank()) {
             ExpandableDescription(exercise.description)
         }
+        ProgressChart(points = progress, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -150,6 +151,11 @@ fun ExerciseDetailPreview() {
                         imageUrl = null,
                         imageAuthor = "wger",
                         fetchedAt = 0,
+                    ),
+                    progress = listOf(
+                        ProgressPoint(workoutId = 1, date = 1_765_000_000_000, maxWeightKg = 60.0),
+                        ProgressPoint(workoutId = 2, date = 1_765_300_000_000, maxWeightKg = 62.5),
+                        ProgressPoint(workoutId = 3, date = 1_765_560_000_000, maxWeightKg = 70.0),
                     ),
                     isLoading = false,
                 ),
