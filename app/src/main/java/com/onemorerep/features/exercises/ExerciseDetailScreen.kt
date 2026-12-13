@@ -92,11 +92,12 @@ private fun ExerciseDetailContent(exercise: ExerciseEntity, progress: List<Progr
         }
 
         LabeledText(label = "Category", text = exercise.category)
-        if (exercise.muscles.isNotBlank()) {
-            LabeledText(label = "Muscles", text = exercise.muscles)
-        }
+        // Some wger exercises have no muscles or description; say so instead of leaving a gap.
+        LabeledText(label = "Muscles", text = exercise.muscles.ifBlank { "No muscles listed" })
         if (exercise.description.isNotBlank()) {
             ExpandableDescription(exercise.description)
+        } else {
+            LabeledText(label = "Description", text = "No description available")
         }
         ProgressChart(points = progress, modifier = Modifier.fillMaxWidth())
     }
