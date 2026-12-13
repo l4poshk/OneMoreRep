@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -23,11 +24,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +48,7 @@ import com.onemorerep.R
 import com.onemorerep.core.theme.OneMoreRepTheme
 import com.onemorerep.core.ui.ScreenHeader
 import com.onemorerep.data.local.ExerciseEntity
+import com.onemorerep.features.workouts.filterExercises
 
 @Composable
 fun ExerciseListRoute(
@@ -79,7 +85,7 @@ fun ExerciseListScreen(
                 if (uiState.errorMessage != null) {
                     RefreshErrorBanner(message = uiState.errorMessage, onRetry = onRefresh)
                 }
-                ExerciseList(exercises = uiState.exercises, onExerciseClick = onExerciseClick)
+                SearchableExerciseList(exercises = uiState.exercises, onExerciseClick = onExerciseClick)
             }
             // Loading: first download, nothing cached yet.
             uiState.isLoading -> CenteredContent { CircularProgressIndicator() }
@@ -94,6 +100,35 @@ fun ExerciseListScreen(
                 Button(onClick = onRefresh) { Text("Refresh") }
             }
         }
+    }
+}
+
+// Search field + list. Filters the cached catalog by name, the same way as the exercise picker.
+@Composable
+private fun SearchableExerciseList(
+    exercises: List<ExerciseEntity>,
+    onExerciseClick: (Long) -> Unit,
+) {
+    // The search text is simple UI state; rememberSaveable keeps it on rotation.
+    var query by rememberSaveable { mutableStateOf("") }
+    val shownExercises = filterExercises(exercises, query)
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it },
+        label = { Text("Search") },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+    if (shownExercises.isEmpty()) {
+        CenteredContent {
+            Text("No exercises match \"$query\".", style = MaterialTheme.typography.bodyLarge)
+        }
+    } else {
+        ExerciseList(exercises = shownExercises, onExerciseClick = onExerciseClick)
     }
 }
 
