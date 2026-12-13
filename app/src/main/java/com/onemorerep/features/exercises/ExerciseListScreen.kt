@@ -115,13 +115,15 @@ private fun ExerciseRow(exercise: ExerciseEntity, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            // TalkBack: "Bench Press, Chest. Double-tap to open details".
+            .clickable(onClickLabel = "open details", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
             model = exercise.imageUrl,
-            contentDescription = "Image of ${exercise.name}",
+            // Decorative here: the name is right next to it. The details screen describes the image.
+            contentDescription = null,
             placeholder = painterResource(R.drawable.ic_image_placeholder),
             error = painterResource(R.drawable.ic_broken_image),
             fallback = painterResource(R.drawable.ic_broken_image), // exercise has no image

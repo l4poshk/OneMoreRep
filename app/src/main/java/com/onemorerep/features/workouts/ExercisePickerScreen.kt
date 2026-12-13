@@ -87,7 +87,7 @@ private fun PickerRow(exercise: ExerciseEntity, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = "log a set", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(exercise.name, style = MaterialTheme.typography.titleMedium)

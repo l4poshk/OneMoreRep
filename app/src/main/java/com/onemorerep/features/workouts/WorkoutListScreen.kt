@@ -77,7 +77,7 @@ private fun WorkoutRow(workout: WorkoutEntity, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = "open workout", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(formatDateTime(workout.startedAt), style = MaterialTheme.typography.titleMedium)

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.onemorerep.data.local.WorkoutSetEntity
@@ -61,7 +62,12 @@ private fun formatChartDate(millis: Long): String =
 fun ProgressChart(points: List<ProgressPoint>, modifier: Modifier = Modifier) {
     val summary = progressSummary(points)
     Column(modifier = modifier) {
-        Text("Progress (max weight per workout)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(
+            text = "Progress (max weight per workout)",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(summary, style = MaterialTheme.typography.bodyMedium)
         if (points.size >= 2) {
             val lineColor = MaterialTheme.colorScheme.primary

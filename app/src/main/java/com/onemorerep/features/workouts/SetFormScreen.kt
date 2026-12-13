@@ -21,7 +21,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -94,14 +96,23 @@ fun SetFormScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             if (uiState.errorMessage != null) {
-                Text(uiState.errorMessage, color = MaterialTheme.colorScheme.error)
+                // liveRegion: TalkBack reads the error aloud as soon as it appears.
+                Text(
+                    text = uiState.errorMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
 
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
                 Text("Save set")
             }
             if (uiState.savedMessage != null) {
-                Text(uiState.savedMessage, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = uiState.savedMessage,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
             // The rest timer is only needed while logging new sets.
             if (!uiState.isEditing) {
@@ -142,11 +153,21 @@ private fun RestTimerCard(
                 OutlinedButton(onClick = onStop) { Text("Stop") }
             } else {
                 if (finished) {
-                    Text("Rest is over. Time for the next set!", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "Rest is over. Time for the next set!",
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     REST_PRESETS_SECONDS.forEach { seconds ->
-                        OutlinedButton(onClick = { onStart(seconds) }) { Text(formatTimer(seconds)) }
+                        OutlinedButton(
+                            onClick = { onStart(seconds) },
+                            // Without this TalkBack would read "1:30" as "one thirty".
+                            modifier = Modifier.semantics { contentDescription = "Start $seconds seconds rest" },
+                        ) {
+                            Text(formatTimer(seconds))
+                        }
                     }
                 }
             }
